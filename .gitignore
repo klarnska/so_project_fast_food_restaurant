@@ -1,0 +1,19 @@
+# pliki wykonywalne
+main
+kierownik
+kucharz
+obsluga
+klient
+
+*.o
+*.out
+
+# logi
+*.log
+*.txt
+
+#  systemowe
+.DS_Store
+.vscode/
+.idea/
+*.swp
