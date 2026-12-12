@@ -3,6 +3,7 @@
 
 #include <sys/types.h>
 
+
 #define NUM_DISHES 6
 #define NUM_DRINKS 3
 #define NUM_ITEMS 9
@@ -11,6 +12,8 @@
 #define LIM_WC_WOMAN 3
 #define LIM_WC_MAN 4
 #define LIM_WC_DIS 1
+
+#define IPC_PERMS 0600
 
 
 //tablica semaforow
@@ -24,6 +27,7 @@ enum {
     SEM_COUNT
 };
 
+//stan restauracji
 typedef struct {
 int containers[NUM_ITEMS];
 int containers_max[NUM_ITEMS];
@@ -44,5 +48,23 @@ int priority;
 } MsgOrder;
 
 void die(const char *msg);
+key_t get_ipc_key(char proj_id);
+
+int create_shm();
+int get_shm();
+Shared *attach_shm(int shmid);
+void detach_shm(Shared *state);
+void remove_shm(int shmid);
+
+int create_sem();
+int get_sem();
+void init_sem(int semid, int sem_num, int val);
+int sem_wait(int semid, int sem_num, int flags);
+void sem_signal(int semid, int sem_num);
+void remove_sem(int sem_id);
+
+int create_msg();
+int get_msg();
+void remove_msg();
 
 #endif
