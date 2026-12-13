@@ -14,7 +14,9 @@
 #define LIM_WC_DIS 1
 
 #define IPC_PERMS 0600
-
+#define PROJ_SEM 'S'
+#define PROJ_MSG 'Q'
+#define PROJ_SHM 'M'
 
 //tablica semaforow
 enum {
@@ -65,6 +67,6 @@ void remove_sem(int sem_id);
 
 int create_msg();
 int get_msg();
-void remove_msg();
+void remove_msg(int msgid);
 
 #endif
