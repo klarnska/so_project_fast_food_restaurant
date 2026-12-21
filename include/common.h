@@ -9,9 +9,9 @@
 #define NUM_ITEMS 9
 #define NUM_TILLS 4
 
-#define LIM_WC_WOMAN 3
-#define LIM_WC_MAN 4
-#define LIM_WC_DIS 1
+#define LIM_WC_WOMEN 3
+#define LIM_WC_MEN 4
+#define LIM_WC_DISABLED 1
 
 #define IPC_PERMS 0600
 #define PROJ_SEM 'S'
