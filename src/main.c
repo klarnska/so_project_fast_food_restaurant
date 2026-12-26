@@ -56,6 +56,10 @@ int main(int argc, char *argv[]) {
     int shmid = create_shm();
     Shared *state = attach_shm(shmid);
     memset(state, 0, sizeof(Shared));
+    for (int i = 0; i < NUM_ITEMS; i++) {
+        state->containers_max[i] = 5;
+        state->containers[i] = 0;
+    }
 
     //incjalizacja semaforow
     int semid = create_sem();
