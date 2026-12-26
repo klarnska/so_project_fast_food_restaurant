@@ -35,11 +35,11 @@ int main(void) {
 
     while (flag_cook) {
         int items_to_cook = -1;
-        sem_wait(semid, SEM_LOG_MUTEX, 0);
+        sem_wait(semid, SEM_SHM_MUTEX, 0);
 
         //ewakuacja
         if (state->evacuation) {
-            sem_signal(semid, SEM_LOG_MUTEX);
+            sem_signal(semid, SEM_SHM_MUTEX);
             break;
         }
 
@@ -53,7 +53,7 @@ int main(void) {
         }
 
 
-        sem_signal(semid, SEM_LOG_MUTEX);
+        sem_signal(semid, SEM_SHM_MUTEX);
         if (items_to_cook == -1) {
             sleep(1);
             continue;
@@ -68,14 +68,14 @@ int main(void) {
         int max_cap = 0;
         int added = 0;
 
-        sem_wait(semid, SEM_LOG_MUTEX, 0);
+        sem_wait(semid, SEM_SHM_MUTEX, 0);
         if (!state->evacuation && state->containers[items_to_cook] < state->containers_max[items_to_cook]) {
             state->containers[items_to_cook]++;
             current = state->containers[items_to_cook];
             max_cap = state->containers_max[items_to_cook];
             added = 1;
         }
-        sem_signal(semid, SEM_LOG_MUTEX);
+        sem_signal(semid, SEM_SHM_MUTEX);
 
         if (added) {
             sem_wait(semid, SEM_LOG_MUTEX, 0);
@@ -83,6 +83,7 @@ int main(void) {
             fflush(stdout);
             sem_signal(semid, SEM_LOG_MUTEX);
         }
+    }
         sem_wait(semid, SEM_LOG_MUTEX, 0);
         printf("[COOK] Finishing shift... \n");
         fflush(stdout);
@@ -90,5 +91,5 @@ int main(void) {
 
         detach_shm(state);
         return EXIT_SUCCESS;
-    }
+
 }
