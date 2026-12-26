@@ -18,6 +18,11 @@
 #define PROJ_MSG 'Q'
 #define PROJ_SHM 'M'
 
+#define CLR_RESET "\033[0m"
+#define RED "\033[31m"
+#define GREEN "\033[32m"
+#define BOLD "\033[1m"
+
 //tablica semaforow
 enum {
     SEM_SHM_MUTEX = 0,

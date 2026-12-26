@@ -37,7 +37,7 @@ int main(int argc, char *argv[]) {
         errno = 0;
         long val = strtol(argv[1], &endptr, 10); // jezeli podano limit - ustawienie
         if (errno == ERANGE || endptr == argv[1] || *endptr != '\0' || val <= 0 || val > INT_MAX ) {
-            fprintf(stderr, "Program error - %s. (limit klientow > 0)\n", argv[0]);
+            fprintf(stderr, "Program error - %s. (client limit > 0)\n", argv[0]);
             return EXIT_FAILURE;
         }
         limit_c = (int)val;
@@ -75,14 +75,40 @@ int main(int argc, char *argv[]) {
     pid_t pid_manager = spawn_process("./manager", NULL);
 
     pid_t pid_tills[NUM_TILLS];
-    //.. tu otwieranie kas
+    for (int i = 0; i < NUM_TILLS; i++) {
+        char till_id[8];
+        snprintf(till_id, sizeof(till_id), "%d", i);
+        pid_tills[i] = spawn_process("./staff", NULL);
+    }
 
+    printf(GREEN "[MAIN] Restarant opened (Close with CTRL+C)." CLR_RESET "\n");
 
     while (flag) {
         pause();
     }
 
-    //zabijanie procesow, usuwanie zasobow tu
+    printf("\n[MAIN] Closing the restaurant... \n");
+
+    //zamykanie i sprzatanie zasobow
+
+    kill(pid_cook, SIGTERM);
+    kill(pid_manager, SIGTERM);
+    for (int i = 0; i < NUM_TILLS; i++) {
+        kill(pid_tills[i], SIGTERM);
+    }
+
+    while (wait(NULL) > 0 || errno == EINTR) {
+        if (errno == ECHILD) {
+            break;
+        }
+    }
+
+    detach_shm(state);
+    remove_shm(shmid);
+    remove_sem(semid);
+    remove_msg(msgid);
+
+    printf(GREEN"[MAIN] All resources cleaned and removed. Closing..." CLR_RESET"\n");
 
     return EXIT_SUCCESS;
 
