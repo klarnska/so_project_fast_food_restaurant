@@ -40,7 +40,10 @@ return shmid;}
 //dolacza pamiec dzielona
 Shared *attach_shm(int shmid) {
 	Shared *state = (Shared *)shmat(shmid, NULL, 0);
-	if (state == (void *)-1) {die("shmat failed (attach_shm)");}
+	if (state == (void *)-1) {
+		die("shmat failed (attach_shm)");
+	}
+	return (Shared *)state;
 }
 
 //odlacza pamiec dzielona

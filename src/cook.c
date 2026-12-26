@@ -10,7 +10,7 @@ static voilatile sig_atomic_t flag_cook = 1;
 
 static void sig_handler(int signo) {
     (void)signo;
-    running = 0;
+    flag_cook = 0;
 }
 int main(void) {
     struct sigaction sa;
@@ -26,7 +26,7 @@ int main(void) {
     Shared *state = attach_shm(shmid);
     int semid = get_sem();
 
-    sem_wait(semid, SEM_LOG_MUTEX);
+    sem_wait(semid, SEM_LOG_MUTEX, 0);
     printf("[COOK] Starting cook shift (PID: %d)\n", getpid());
     fflush(stdout);
     sem_signal(semid, SEM_LOG_MUTEX);
@@ -35,7 +35,7 @@ int main(void) {
 
     while (flag_cook) {
         int items_to_cook = -1;
-        sem_wait(semid, SEM_LOG_MUTEX);
+        sem_wait(semid, SEM_LOG_MUTEX, 0);
 
         //ewakuacja
         if (state->evacuation) {
@@ -51,7 +51,7 @@ int main(void) {
                 break;
             }
         }
-    }
+
 
     sem_signal(semid, SEM_LOG_MUTEX);
     if (items_to_cook == -1) {
@@ -68,7 +68,7 @@ int main(void) {
     int max_cap = 0;
     int added = 0;
 
-    sem_wait(semid, SEM_LOG_MUTEX);
+    sem_wait(semid, SEM_LOG_MUTEX, 0);
     if (!state->evacuation && state->containers[items_to_cook] < state->containers_max[items_to_cook]) {
         state->containers[items_to_cook]++;
         current = state->containers[items_to_cook];
@@ -78,12 +78,12 @@ int main(void) {
     sem_signal(semid, SEM_LOG_MUTEX);
 
     if (added) {
-        sem_wait(semid, SEM_LOG_MUTEX);
+        sem_wait(semid, SEM_LOG_MUTEX, 0);
         printf("[COOK] Added dish numer %d (%d/%d)\n)", items_to_cook, current, max_cap);
         fflush(stdout);
         sem_signal(semid, SEM_LOG_MUTEX);
     }
-    sem_wait(semid, SEM_LOG_MUTEX);
+    sem_wait(semid, SEM_LOG_MUTEX, 0);
     printf("[COOK] Finishing shift... \n");
     fflush(stdout);
     sem_signal(semid, SEM_LOG_MUTEX);
