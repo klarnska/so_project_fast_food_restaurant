@@ -1,24 +1,24 @@
 CC = gcc
 CFLAGS = -Wall -Wextra -Iinclude -g
 
-TARGETS = main kierownik kucharz obsluga klient
+TARGETS = main manager cook client staff
 
 all: $(TARGETS)
 
 main: src/main.c src/ipc.c include/common.h
 	$(CC) $(CFLAGS) src/main.c src/ipc.c -o main
 
-kierownik: src/manager.c src/ipc.c include/common.h
-	$(CC) $(CFLAGS) src/kierownik.c src/ipc.c -o kierownik
+manager: src/manager.c src/ipc.c include/common.h
+	$(CC) $(CFLAGS) src/manager.c src/ipc.c -o manager
 
-kucharz: src/cook.c src/ipc.c include/common.h
-	$(CC) $(CFLAGS) src/kucharz.c src/ipc.c -o kucharz
+cook: src/cook.c src/ipc.c include/common.h
+	$(CC) $(CFLAGS) src/cook.c src/ipc.c -o cook
 
-obsluga: src/staff.c src/ipc.c include/common.h
-	$(CC) $(CFLAGS) src/obsluga.c src/ipc.c -o obsluga
+staff: src/staff.c src/ipc.c include/common.h
+	$(CC) $(CFLAGS) src/staff.c src/ipc.c -o staff
 
-klient: src/client.c src/ipc.c include/common.h
-	$(CC) $(CFLAGS) src/klient.c src/ipc.c -o klient
+client: src/client.c src/ipc.c include/common.h
+	$(CC) $(CFLAGS) src/client.c src/ipc.c -o client
 
 clean:
 	rm -f $(TARGETS) *.o
