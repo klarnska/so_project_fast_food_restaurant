@@ -13,11 +13,21 @@
 #define LIM_WC_MEN 4
 #define LIM_WC_DISABLED 1
 
+#define TILL_CLOSED 0
+#define TILL_OPEN 1
+#define TILL_CLOSING 2
+
+#define PRIO_DISABLED 1
+#define PRIO_REGULAR 2
+
+#define WC_FEE 5.0
+#define LOG_FILE "raport.txt"
+
 #define IPC_PERMS 0600
 #define PROJ_SEM 'S'
 #define PROJ_MSG 'Q'
 #define PROJ_SHM 'M'
-
+#define PROJ_MSG_TILL(i) ((char)('1' + (i)))
 #define CLR_RESET "\033[0m"
 #define RED "\033[31m"
 #define GREEN "\033[32m"
@@ -36,11 +46,15 @@ enum {
 
 //stan restauracji
 typedef struct {
-int containers[NUM_ITEMS];
-int containers_max[NUM_ITEMS];
-int active_till[NUM_TILLS];
+    int containers[NUM_ITEMS];
+    int containers_max[NUM_ITEMS];
+    int queue_len[NUM_TILLS];
+    int active_till[NUM_TILLS];
+    int limit_k;
 int customers_in;
 int evacuation;
+    int restaurant_open;
+    double total_revenue;
 pid_t pid_manager;
 pid_t pid_cook;
 pid_t pid_tills[NUM_TILLS];
@@ -52,7 +66,16 @@ pid_t client_pid;
 int action_type;
 int order[NUM_ITEMS];
 int priority;
+    int missing_item;
+    int replacement_item;
+    double total_price;
 } MsgOrder;
+
+#define MSG_SIZE (sizeof(MsgOrder) - sizeof(long))
+
+extern const char *MENU_NAMES[NUM_ITEMS];
+extern const double MENU_PRICES[NUM_ITEMS];
+extern const int CONTAINER_CAPS[NUM_ITEMS];
 
 void die(const char *msg);
 key_t get_ipc_key(char proj_id);
@@ -74,4 +97,5 @@ int create_msg();
 int get_msg();
 void remove_msg(int msgid);
 
+void log_msg(int semid, const char *clr, const char *fmt, ... );
 #endif

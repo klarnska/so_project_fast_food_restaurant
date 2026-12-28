@@ -1,12 +1,30 @@
 #include "common.h"
 #include <errno.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdlib.h>
+#include <time.h>
 #include <sys/ipc.h>
 #include <sys/msg.h> 
 #include <sys/sem.h>
 #include <sys/shm.h>
+
+const char *MENU_NAMES[NUM_ITEMS] = {
+	"D1-Burger", "D2-Fries", "D3-Nuggets",
+	"D4-Wrap", "D5-Salad", "D6-HotDog",
+	"N1-Soda", "N2-Water", "N3-Juice"
+};
+
+const double NUM_PRICES[NUM_ITEMS] = {
+	18.50, 7.50, 16.00,
+	11.50, 18.00, 9.00,
+	5.50, 2.50, 4.00
+};
+
+const int CONTAINER_CAPS[NUM_ITEMS] = {
+	6,8,6,7,4,12,12,10
+};
 
 void die(const char *msg) {
 perror(msg);
@@ -34,7 +52,9 @@ return shmid;
 int get_shm() {
 key_t key = get_ipc_key(PROJ_SHM);
 int shmid = shmget(key, sizeof(Shared), IPC_PERMS);
-if (shmid == -1) {die("shmget failed (get_shm)");}
+if (shmid == -1) {
+	die("shmget failed (get_shm)");
+}
 return shmid;}
 
 //dolacza pamiec dzielona
@@ -126,4 +146,37 @@ void remove_msg(int msgid) {
 if (msgctl(msgid, IPC_RMID, NULL) == -1) {perror("msgctl failed (remove_msg)");}
 }
 
+void log_msg(int semid, const char *clr, const char *fmt, ... ) {
+	time_t now = time(0);
+	struct tm tm_now;
+	localtime_r(&now, &tm_now);
+	char timebuf[16];
+	strftime(timebuf, sizeof(timebuf), "%H:%M:%S", &tm_now);
 
+	va_list args, args_file;
+	va_start(args, fmt);
+	va_copy(args_file, args);
+
+	if (semid >= 0) {
+		sem_wait(semid, SEM_LOG_MUTEX, 0);
+	}
+
+	printf("%s[%s]", clr ? clr : "", timebuf);
+	vprintf(fmt, args);
+	printf("%s\n", CLR_RESET);
+	fflush(stdout);
+
+	FILE *fp = fopen(LOG_FILE, "a");
+	if (fp != NULL) {
+		fprintf(fp, "[%s]", timebuf);
+		vfprintf(fp, fmt, args_file);
+		fprintf(fp, "\n");
+		fclose(fp);
+	}
+
+	if (semid >= 0) {
+		sem_signal(semid, SEM_LOG_MUTEX);
+	}
+	va_end(args);
+	va_end(args_file);
+}
