@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 #include "common.h"
 #include "../include/common.h"
@@ -13,6 +14,8 @@ static void sig_handler(int signo) {
     flag_cook = 0;
 }
 int main(void) {
+    srand(time(NULL) ^ getpid());
+
     struct sigaction sa;
     memset(&sa, 0, sizeof(sa));
     sa.sa_handler = sig_handler;
@@ -26,15 +29,13 @@ int main(void) {
     Shared *state = attach_shm(shmid);
     int semid = get_sem();
 
-    sem_wait(semid, SEM_LOG_MUTEX, 0);
-    printf("[COOK] Starting cook shift (PID: %d)\n", getpid());
-    fflush(stdout);
-    sem_signal(semid, SEM_LOG_MUTEX);
+    log_msg(semid,"", "[COOK] Starting cook shift (PID: %d)", getpid());
 
-    int next_item = 0;
 
     while (flag_cook) {
         int items_to_cook = -1;
+        int start = rand() % NUM_ITEMS;
+
         sem_wait(semid, SEM_SHM_MUTEX, 0);
 
         //ewakuacja
@@ -44,14 +45,12 @@ int main(void) {
         }
 
         for (int offset = 0; offset < NUM_ITEMS; offset++) {
-            int idx = (next_item + offset) % NUM_ITEMS;
+            int idx = (start + offset) % NUM_ITEMS;
             if (state->containers[idx] < state->containers_max[idx]) {
                 items_to_cook = idx;
-                next_item = (idx + 1) % NUM_ITEMS;
                 break;
             }
         }
-
 
         sem_signal(semid, SEM_SHM_MUTEX);
         if (items_to_cook == -1) {
@@ -78,17 +77,12 @@ int main(void) {
         sem_signal(semid, SEM_SHM_MUTEX);
 
         if (added) {
-            sem_wait(semid, SEM_LOG_MUTEX, 0);
-            printf("[COOK] Added dish numer %d (%d/%d)\n)", items_to_cook, current, max_cap);
-            fflush(stdout);
-            sem_signal(semid, SEM_LOG_MUTEX);
+            log_msg(semid, "", "[COOK] Added dish numer %d (%d/%d)\n)",
+                MENU_NAMES[items_to_cook], current, max_cap);
         }
     }
-        sem_wait(semid, SEM_LOG_MUTEX, 0);
-        printf("[COOK] Finishing shift... \n");
-        fflush(stdout);
-        sem_signal(semid, SEM_LOG_MUTEX);
-
+        log_msg(semid, "","[COOK] Finishing shift... \n");
+    
         detach_shm(state);
         return EXIT_SUCCESS;
 

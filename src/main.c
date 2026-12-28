@@ -42,6 +42,12 @@ int main(int argc, char *argv[]) {
         }
         limit_c = (int)val;
     }
+
+    FILE *fp = fopen(LOG_FILE, "w");
+    if (fp != NULL) {
+        fclose(fp);
+    }
+
     //obsluga sigint
     struct sigaction sa;
     memset(&sa, 0, sizeof(sa));
@@ -56,10 +62,18 @@ int main(int argc, char *argv[]) {
     int shmid = create_shm();
     Shared *state = attach_shm(shmid);
     memset(state, 0, sizeof(Shared));
+
+    state->limit_k = limit_c;
+    state->restaurant_open = 1;
     for (int i = 0; i < NUM_ITEMS; i++) {
         state->containers_max[i] = 5;
         state->containers[i] = 0;
     }
+    state->active_till[0] = TILL_OPEN;
+    state->active_till[1] = TILL_OPEN;
+    state->active_till[2] = TILL_CLOSED;
+    state->active_till[3] = TILL_CLOSED;
+
 
     //incjalizacja semaforow
     int semid = create_sem();
@@ -71,7 +85,11 @@ int main(int argc, char *argv[]) {
     init_sem(semid, SEM_LOG_MUTEX, 1);
 
     //inicjalizacja kolejki komunikatow
-    int msgid = create_msg();
+    int msgid_tills[NUM_TILLS];
+
+    for (int i = 0; i < NUM_TILLS; i++) {
+        msgid_tills[i] = create_msg(PROJ_MSG_TILL(i));
+    }
 
     //uruchomienie procesow
 
@@ -110,7 +128,9 @@ int main(int argc, char *argv[]) {
     detach_shm(state);
     remove_shm(shmid);
     remove_sem(semid);
-    remove_msg(msgid);
+    for (int i = 0; i < NUM_TILLS; i++) {
+        remove_msg(msgid_tills[i]);
+    }
 
     printf(GREEN"[MAIN] All resources cleaned and removed. Closing..." CLR_RESET"\n");
 
