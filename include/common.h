@@ -67,6 +67,8 @@ pid_t client_pid;
 int action_type;
 int order[NUM_ITEMS];
 int priority;
+    int till_id;
+    pid_t till_pid;
     int missing_item;
     int replacement_item;
     double total_price;

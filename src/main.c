@@ -66,8 +66,8 @@ int main(int argc, char *argv[]) {
     state->limit_k = limit_c;
     state->restaurant_open = 1;
     for (int i = 0; i < NUM_ITEMS; i++) {
-        state->containers_max[i] = 5;
-        state->containers[i] = 0;
+        state->containers_max[i] = CONTAINER_CAPS[i];
+        state->containers[i] = CONTAINER_CAPS[i] /2;
     }
     state->active_till[0] = TILL_OPEN;
     state->active_till[1] = TILL_OPEN;
@@ -94,13 +94,17 @@ int main(int argc, char *argv[]) {
     //uruchomienie procesow
 
     pid_t pid_cook = spawn_process("./cook", NULL);
+    state->pid_cook = pid_cook;
+
     pid_t pid_manager = spawn_process("./manager", NULL);
+    state->pid_manager = pid_manager;
 
     pid_t pid_tills[NUM_TILLS];
     for (int i = 0; i < NUM_TILLS; i++) {
         char till_id[8];
         snprintf(till_id, sizeof(till_id), "%d", i);
-        pid_tills[i] = spawn_process("./staff", NULL);
+        pid_tills[i] = spawn_process("./staff", till_id);
+        state->pid_tills[i] = pid_tills[i];
     }
 
     printf(GREEN "[MAIN] Restarant opened (Close with CTRL+C)." CLR_RESET "\n");
@@ -131,6 +135,7 @@ int main(int argc, char *argv[]) {
     for (int i = 0; i < NUM_TILLS; i++) {
         remove_msg(msgid_tills[i]);
     }
+    remove_msg(msgid_reply);
 
     printf(GREEN"[MAIN] All resources cleaned and removed. Closing..." CLR_RESET"\n");
 
