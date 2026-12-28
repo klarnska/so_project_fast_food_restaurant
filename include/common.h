@@ -96,8 +96,8 @@ int sem_wait(int semid, int sem_num, int flags);
 void sem_signal(int semid, int sem_num);
 void remove_sem(int sem_id);
 
-int create_msg();
-int get_msg();
+int create_msg(char proj_id);
+int get_msg(char proj_id);
 void remove_msg(int msgid);
 
 void log_msg(int semid, const char *clr, const char *fmt, ... );

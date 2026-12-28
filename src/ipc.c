@@ -127,15 +127,15 @@ void remove_sem(int semid) {
 };
 
 //tworzy kolejke komunikatow
-int create_msg() {
-key_t key = get_ipc_key(PROJ_MSG);
+int create_msg(char proj_id) {
+key_t key = get_ipc_key(proj_id);
 int msgid = msgget(key, IPC_CREAT | IPC_EXCL | IPC_PERMS);
 if (msgid == -1)  {die("msgget failed (create_msg)");}
 return msgid;}
 
 //zwraca id kolejki komunikatow
-int get_msg() {
-key_t key = get_ipc_key(PROJ_MSG);
+int get_msg(char proj_id) {
+key_t key = get_ipc_key(proj_id);
 int msgid = msgget(key, IPC_PERMS);
 if (msgid == -1) {die("msgget failed (get_msg)");}
 return msgid;
