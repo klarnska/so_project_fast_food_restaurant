@@ -27,6 +27,7 @@
 #define PROJ_SEM 'S'
 #define PROJ_MSG 'Q'
 #define PROJ_SHM 'M'
+#define PROJ_MSG_REPLY 'R'
 #define PROJ_MSG_TILL(i) ((char)('1' + (i)))
 #define CLR_RESET "\033[0m"
 #define RED "\033[31m"

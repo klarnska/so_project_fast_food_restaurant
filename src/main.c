@@ -90,7 +90,7 @@ int main(int argc, char *argv[]) {
     for (int i = 0; i < NUM_TILLS; i++) {
         msgid_tills[i] = create_msg(PROJ_MSG_TILL(i));
     }
-
+    int msgid_reply = create_msg(PROJ_MSG_REPLY);
     //uruchomienie procesow
 
     pid_t pid_cook = spawn_process("./cook", NULL);
