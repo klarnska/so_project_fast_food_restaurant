@@ -16,7 +16,7 @@ const char *MENU_NAMES[NUM_ITEMS] = {
 	"N1-Soda", "N2-Water", "N3-Juice"
 };
 
-const double NUM_PRICES[NUM_ITEMS] = {
+const double MENU_PRICES[NUM_ITEMS] = {
 	18.50, 7.50, 16.00,
 	11.50, 18.00, 9.00,
 	5.50, 2.50, 4.00

@@ -32,7 +32,7 @@ pid_t spawn_process(const char *prog_path, const char *arg) {
 
 int main(int argc, char *argv[]) {
     int limit_c = 20; //limit defaultowy klientow w lokalu
-    if (argc > 2) {
+    if (argc >= 2) {
         char *endptr = NULL;
         errno = 0;
         long val = strtol(argv[1], &endptr, 10); // jezeli podano limit - ustawienie
@@ -56,7 +56,6 @@ int main(int argc, char *argv[]) {
         die("Program terminated (SIGINT)\n)");
     }
 
-    printf("[MAIN] Initializing (Limit K = %d)...\n", limit_c);
 
     //inicjalizacja pamieci dzielonej
     int shmid = create_shm();
@@ -83,6 +82,7 @@ int main(int argc, char *argv[]) {
     init_sem(semid, SEM_WC_DISABLED, LIM_WC_DISABLED);
     init_sem(semid, SEM_RESTAURANT_K, limit_c);
     init_sem(semid, SEM_LOG_MUTEX, 1);
+    log_msg(semid, GREEN,"[MAIN] Initializing (Limit K = %d)...\n", limit_c);
 
     //inicjalizacja kolejki komunikatow
     int msgid_tills[NUM_TILLS];
@@ -107,13 +107,13 @@ int main(int argc, char *argv[]) {
         state->pid_tills[i] = pid_tills[i];
     }
 
-    printf(GREEN "[MAIN] Restarant opened (Close with CTRL+C)." CLR_RESET "\n");
+    log_msg(semid, GREEN, "[MAIN] Restarant opened (Close with CTRL+C).");
 
     while (flag) {
         pause();
     }
 
-    printf("\n[MAIN] Closing the restaurant... \n");
+    log_msg(semid, GREEN,"\n[MAIN] Closing the restaurant... \n");
 
     //zamykanie i sprzatanie zasobow
 
@@ -138,7 +138,6 @@ int main(int argc, char *argv[]) {
     remove_msg(msgid_reply);
 
     printf(GREEN"[MAIN] All resources cleaned and removed. Closing..." CLR_RESET"\n");
-
     return EXIT_SUCCESS;
 
 
